@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview Energy SBSP — Techno-Economic Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: #f4f5f7;
+  color: #222;
+  line-height: 1.5;
+}
+header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: #fff;
+  padding: 32px 24px;
+  text-align: center;
+}
+header h1 { font-size: 28px; font-weight: 700; letter-spacing: 0.5px; }
+header .subtitle { font-size: 15px; color: #a0c4ff; margin-top: 6px; }
+.container { max-width: 1000px; margin: 0 auto; padding: 16px; }
+.block {
+  background: #fff;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+.block-header {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px;
+  cursor: pointer;
+  user-select: none;
+  font-weight: 600;
+  font-size: 16px;
+  color: #fff;
+  transition: background 0.2s;
+}
+.block-header .num {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+  margin-right: 12px; flex-shrink: 0;
+}
+.block-header .title { flex: 1; }
+.block-header .arrow {
+  font-size: 12px;
+  transition: transform 0.3s;
+  margin-left: 8px;
+}
+.block-header .arrow.collapsed { transform: rotate(-90deg); }
+.block-body { padding: 16px 20px; }
+.block-body.hidden { display: none; }
+
+.b1 .block-header { background: #2c3e50; }
+.b2 .block-header { background: #2980b9; }
+.b3 .block-header { background: #8e44ad; }
+.b4 .block-header { background: #c0392b; }
+.b5 .block-header { background: #d35400; }
+.b6 .block-header { background: #27ae60; }
+.b7 .block-header { background: #16a085; }
+.b8 .block-header { background: #2c3e50; }
+.b9 .block-header { background: linear-gradient(135deg, #e67e22, #e74c3c); }
+.bS .block-header { background: #34495e; }
+.bR .block-header { background: #7f8c8d; }
+
+.const-grid, .derived-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+}
+.const-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 10px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.const-item .val { font-weight: 600; color: #2c3e50; }
+.derived-grid { margin-top: 8px; }
+.derived-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 10px;
+  background: #eef6ff;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.derived-item .val { font-weight: 600; color: #2980b9; }
+
+.slider-group { margin-bottom: 14px; }
+.slider-label {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 4px;
+}
+.slider-label .name { font-weight: 600; font-size: 14px; }
+.slider-label .current-val { color: #e67e22; font-size: 15px; font-weight: 700; }
+.slider-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: #888;
+}
+.slider-row input[type=range] { flex: 1; accent-color: #2980b9; }
+.slider-hint { font-size: 11px; color: #888; margin-top: 2px; }
+.suggested-range {
+  position: relative; height: 6px; background: #e8e8e8; border-radius: 3px; margin-top: 2px;
+}
+.suggested-range .fill {
+  position: absolute; height: 100%; background: rgba(41,128,185,0.35); border-radius: 3px;
+}
+.suggested-range .marker {
+  position: absolute; top: -3px; width: 2px; height: 12px; background: #2980b9; border-radius: 1px;
+}
+.suggested-range .label-lo, .suggested-range .label-hi, .suggested-range .label-rec {
+  position: absolute; top: 12px; font-size: 9px; color: #2980b9; white-space: nowrap;
+}
+.suggested-range .label-lo { transform: translateX(-50%); }
+.suggested-range .label-hi { transform: translateX(-50%); }
+.suggested-range .label-rec { transform: translateX(-50%); font-weight: 700; }
+
+.radio-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.radio-group label {
+  display: flex; align-items: center;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.radio-group label.active {
+  border-color: #2980b9;
+  background: #eef6ff;
+}
+.radio-group label input { margin-right: 6px; }
+.launch-error { color: #c0392b; font-size: 13px; margin: 8px 0; min-height: 20px; }
+
+table.comparison {
+  width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px;
+}
+table.comparison th {
+  background: #2c3e50; color: #fff; padding: 8px 10px; text-align: left;
+}
+table.comparison td { padding: 6px 10px; border-bottom: 1px solid #eee; }
+table.comparison .active-row { background: #eef6ff; font-weight: 600; }
+
+.lcoe-hero {
+  text-align: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #1a1a2e, #0f3460);
+  border-radius: 8px;
+  margin: 12px 0;
+}
+.lcoe-val {
+  font-size: 56px; font-weight: 800;
+  background: linear-gradient(135deg, #e67e22, #e74c3c);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.lcoe-unit { font-size: 20px; color: #a0c4ff; margin-top: 4px; }
+.lcoe-multiple { font-size: 22px; color: #e74c3c; font-weight: 700; margin-top: 8px; }
+
+.breakdown-bar {
+  display: flex; height: 32px; border-radius: 6px; overflow: hidden; margin: 8px 0;
+}
+.breakdown-bar .segment {
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 11px; font-weight: 600;
+  white-space: nowrap; overflow: hidden;
+}
+
+.sys-eff {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: #2980b9;
+  margin: 12px 0;
+}
+
+.chart-container { max-width: 600px; margin: 12px auto; }
+.chart-container.wide { max-width: 100%; }
+
+.section-label {
+  font-size: 13px; font-weight: 600; color: #555;
+  margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+.sources-section h4 { font-size: 14px; color: #2c3e50; margin: 12px 0 4px; }
+.sources-section ul { margin: 0 0 8px 20px; font-size: 12px; }
+.sources-section a { color: #2980b9; }
+
+footer {
+  text-align: center;
+  font-size: 12px;
+  color: #888;
+  padding: 24px 16px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Overview Energy — SBSP Techno-Economic Analysis</h1>
+  <div class="subtitle">Interactive model: adjust parameters and explore cost drivers</div>
+</header>
+
+<div class="container">
+
+<!-- BLOCK 1: Settings -->
+<div class="block b1" id="block1">
+  <div class="block-header" onclick="toggleBlock('block1')">
+    <span class="num">1</span><span class="title">System Settings</span><span class="arrow">&#9660;</span>
+  </div>
+  <div class="block-body">
+    <div class="section-label">Constants</div>
+    <div class="const-grid">
+      <div class="const-item"><span>Orbital Altitude</span><span class="val">35,786 km (GEO)</span></div>
+      <div class="const-item"><span>Solar Irradiance (GEO)</span><span class="val">1,361 W/m&sup2;</span></div>
+      <div class="const-item"><span>Sun Exposure (GEO)</span><span class="val">0.99</span></div>
+    </div>
+    <div class="section-label" style="margin-top:16px">Terrestrial Benchmark</div>
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">terrestrial_lcoe ($/MWh)</span><span class="current-val" id="d_terr_lcoe">$55</span></div>
+      <div class="slider-row"><span>$20</span><input type="range" id="s_terr_lcoe" min="20" max="500" value="55" step="5" oninput="update()"><span>$500</span></div>
+      <div class="slider-hint">Lazard v17 solar+storage $29–210 &nbsp;|&nbsp; $55 = US midpoint &nbsp;|&nbsp; Higher = remote/island/peak grids</div>
+    </div>
+    <div class="section-label" style="margin-top:8px">Fleet Size</div>
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">number_satellites</span><span class="current-val" id="d_num_sats">10</span></div>
+      <div class="slider-row"><span>1</span><input type="range" id="s_num_sats" min="1" max="100" value="10" step="1" oninput="update()"><span>100</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOCK 2: Satellite -->
+<div class="block b2" id="block2">
+  <div class="block-header" onclick="toggleBlock('block2')">
+    <span class="num">2</span><span class="title">Satellite Design</span><span class="arrow">&#9660;</span>
+  </div>
+  <div class="block-body">
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">mass_satellite (kg)</span><span class="current-val" id="d_mass_sat">10,000</span></div>
+      <div class="slider-row"><span>1,000</span><input type="range" id="s_mass_sat" min="1000" max="50000" value="10000" step="500" oninput="update()"><span>50,000</span></div>
+      <div class="suggested-range" data-slider="s_mass_sat" data-lo="5000" data-hi="20000" data-rec="10000"></div>
+      <div class="slider-hint">Suggested: 5,000–20,000 kg &nbsp;|&nbsp; Rec: 10,000 kg (Overview baseline)</div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">fraction_solar_array</span><span class="current-val" id="d_frac_solar">0.90</span></div>
+      <div class="slider-row"><span>0.10</span><input type="range" id="s_frac_solar" min="0.10" max="0.99" value="0.90" step="0.01" oninput="update()"><span>0.99</span></div>
+      <div class="suggested-range" data-slider="s_frac_solar" data-lo="0.70" data-hi="0.95" data-rec="0.90"></div>
+      <div class="slider-hint">Suggested: 0.70–0.95 &nbsp;|&nbsp; Rec: 0.90 (Overview claim)</div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">specific_power_array (W/kg)</span><span class="current-val" id="d_spec_power">175</span></div>
+      <div class="slider-row"><span>50</span><input type="range" id="s_spec_power" min="50" max="500" value="175" step="5" oninput="update()"><span>500</span></div>
+      <div class="suggested-range" data-slider="s_spec_power" data-lo="100" data-hi="250" data-rec="175"></div>
+      <div class="slider-hint">Suggested: 100–250 W/kg &nbsp;|&nbsp; Rec: 175 &nbsp;|&nbsp; Current ROSA: 100–120</div>
+    </div>
+    <div class="section-label">Derived</div>
+    <div class="derived-grid">
+      <div class="derived-item"><span>mass_solar_array</span><span class="val" id="d_mass_solar">—</span></div>
+      <div class="derived-item"><span>mass_laser_and_bus</span><span class="val" id="d_mass_bus">—</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOCK 3: Launch -->
+<div class="block b3" id="block3">
+  <div class="block-header" onclick="toggleBlock('block3')">
+    <span class="num">3</span><span class="title">Launch Vehicle</span><span class="arrow">&#9660;</span>
+  </div>
+  <div class="block-body">
+    <div class="radio-group" id="rg_launch">
+      <label class="active"><input type="radio" name="launch" value="0" checked onchange="update()">Falcon Heavy Expendable</label>
+      <label><input type="radio" name="launch" value="1" onchange="update()">Starship Conservative</label>
+      <label><input type="radio" name="launch" value="2" onchange="update()">Starship Optimistic</label>
+      <label><input type="radio" name="launch" value="3" onchange="update()">New Glenn Conservative</label>
+      <label><input type="radio" name="launch" value="4" onchange="update()">New Glenn Optimistic</label>
+    </div>
+    <div class="launch-error" id="launch_error"></div>
+    <table class="comparison" id="launch_table">
+      <thead><tr><th>Vehicle</th><th>Cost/Launch</th><th>GTO Cap. (kg)</th><th>Sats/Launch</th><th>Launches</th><th>Total Cost</th></tr></thead>
+      <tbody id="launch_tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- BLOCK 4: CAPEX -->
+<div class="block b4" id="block4">
+  <div class="block-header" onclick="toggleBlock('block4')">
+    <span class="num">4</span><span class="title">CAPEX — Manufacturing &amp; Launch</span><span class="arrow">&#9660;</span>
+  </div>
+  <div class="block-body">
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">cost_mfg_per_kg ($/kg)</span><span class="current-val" id="d_cost_mfg_kg">$10,000</span></div>
+      <div class="slider-row"><span>$500</span><input type="range" id="s_cost_mfg_kg" min="500" max="60000" value="10000" step="500" oninput="update()"><span>$60,000</span></div>
+      <div class="suggested-range" data-slider="s_cost_mfg_kg" data-lo="3000" data-hi="30000" data-rec="10000"></div>
+      <div class="slider-hint">Suggested: $3k–$30k/kg &nbsp;|&nbsp; Rec: $10k &nbsp;|&nbsp; Starlink: ~$3.8k &nbsp; Iridium: ~$56k</div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">learning_rate</span><span class="current-val" id="d_learning">0.85</span></div>
+      <div class="slider-row"><span>0.50</span><input type="range" id="s_learning" min="0.50" max="1.00" value="0.85" step="0.01" oninput="update()"><span>1.00</span></div>
+      <div class="suggested-range" data-slider="s_learning" data-lo="0.75" data-hi="0.95" data-rec="0.85"></div>
+      <div class="slider-hint">Suggested: 0.75–0.95 &nbsp;|&nbsp; Rec: 0.85 (aerospace standard) &nbsp;|&nbsp; 1.0 = no learning</div>
+    </div>
+    <div class="section-label">Derived</div>
+    <div class="derived-grid">
+      <div class="derived-item"><span>cost_mfg_first</span><span class="val" id="d_mfg_first">—</span></div>
+      <div class="derived-item"><span>avg_mfg_cost</span><span class="val" id="d_avg_mfg">—</span></div>
+      <div class="derived-item"><span>total_mfg</span><span class="val" id="d_total_mfg">—</span></div>
+      <div class="derived-item"><span>total_launch</span><span class="val" id="d_total_launch">—</span></div>
+      <div class="derived-item"><span>total_capex</span><span class="val" id="d_total_capex">—</span></div>
+    </div>
+    <div class="chart-container"><canvas id="chart_capex_pie"></canvas></div>
+  </div>
+</div>
+
+<!-- BLOCK 5: OPEX -->
+<div class="block b5" id="block5">
+  <div class="block-header" onclick="toggleBlock('block5')">
+    <span class="num">5</span><span class="title">OPEX — Operations</span><span class="arrow">&#9660;</span>
+  </div>
+  <div class="block-body">
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">opex_frac (of CAPEX/yr)</span><span class="current-val" id="d_opex_frac">0.020</span></div>
+      <div class="slider-row"><span>0.005</span><input type="range" id="s_opex_frac" min="0.005" max="0.10" value="0.02" step="0.005" oninput="update()"><span>0.100</span></div>
+      <div class="suggested-range" data-slider="s_opex_frac" data-lo="0.01" data-hi="0.04" data-rec="0.02"></div>
+      <div class="slider-hint">Suggested: 1–4% &nbsp;|&nbsp; Rec: 2% (industry standard for GEO)</div>
+    </div>
+    <div class="section-label">Derived</div>
+    <div class="derived-grid">
+      <div class="derived-item"><span>annual_opex</span><span class="val" id="d_annual_opex">—</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOCK 6: Energy Production -->
+<div class="block b6" id="block6">
+  <div class="block-header" onclick="toggleBlock('block6')">
+    <span class="num">6</span><span class="title">Energy Production</span><span class="arrow">&#9660;</span>
+  </div>
+  <div class="block-body">
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">degradation_rate (/yr)</span><span class="current-val" id="d_deg_rate">0.015</span></div>
+      <div class="slider-row"><span>0.001</span><input type="range" id="s_deg_rate" min="0.001" max="0.05" value="0.015" step="0.001" oninput="update()"><span>0.050</span></div>
+      <div class="suggested-range" data-slider="s_deg_rate" data-lo="0.008" data-hi="0.025" data-rec="0.015"></div>
+      <div class="slider-hint">Suggested: 0.8–2.5%/yr &nbsp;|&nbsp; Rec: 1.5% &nbsp;|&nbsp; Literature: ~1%/yr (Meng et al.)</div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">bus_power (kW)</span><span class="current-val" id="d_bus_power">10</span></div>
+      <div class="slider-row"><span>0</span><input type="range" id="s_bus_power" min="0" max="50" value="10" step="1" oninput="update()"><span>50</span></div>
+      <div class="slider-hint">Boeing 702MP: 6–12 kW &nbsp;|&nbsp; Rec: 10 kW</div>
+    </div>
+    <div class="section-label">Derived</div>
+    <div class="derived-grid">
+      <div class="derived-item"><span>power_at_standard (kW)</span><span class="val" id="d_pwr_std">—</span></div>
+      <div class="derived-item"><span>power_at_geo (kW)</span><span class="val" id="d_pwr_geo">—</span></div>
+      <div class="derived-item"><span>power_gross (kW)</span><span class="val" id="d_pwr_gross">—</span></div>
+      <div class="derived-item"><span>power_available (kW)</span><span class="val" id="d_pwr_avail">—</span></div>
+    </div>
+    <div class="chart-container"><canvas id="chart_degradation"></canvas></div>
+  </div>
+</div>
+
+<!-- BLOCK 7: Transmission -->
+<div class="block b7" id="block7">
+  <div class="block-header" onclick="toggleBlock('block7')">
+    <span class="num">7</span><span class="title">Transmission — Laser &amp; Atmosphere</span><span class="arrow">&#9660;</span>
+  </div>
+  <div class="block-body">
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">efficiency_laser</span><span class="current-val" id="d_eff_laser">0.50</span></div>
+      <div class="slider-row"><span>0.10</span><input type="range" id="s_eff_laser" min="0.10" max="0.90" value="0.50" step="0.01" oninput="update()"><span>0.90</span></div>
+      <div class="suggested-range" data-slider="s_eff_laser" data-lo="0.40" data-hi="0.76" data-rec="0.50"></div>
+      <div class="slider-hint">Suggested: 0.40–0.76 &nbsp;|&nbsp; Rec: 0.50 (commercial) &nbsp;|&nbsp; Lab max: 0.76 (Knigge et al.)</div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">efficiency_atmosphere</span><span class="current-val" id="d_eff_atmo">0.65</span></div>
+      <div class="slider-row"><span>0.10</span><input type="range" id="s_eff_atmo" min="0.10" max="0.95" value="0.65" step="0.01" oninput="update()"><span>0.95</span></div>
+      <div class="suggested-range" data-slider="s_eff_atmo" data-lo="0.40" data-hi="0.85" data-rec="0.65"></div>
+      <div class="slider-hint">Suggested: 0.40–0.85 &nbsp;|&nbsp; Rec: 0.65 (arid US annual avg) &nbsp;|&nbsp; 940 nm = water vapor band</div>
+    </div>
+    <div class="const-grid" style="margin-bottom:8px">
+      <div class="const-item"><span>efficiency_space_propagation</span><span class="val">1.00</span></div>
+    </div>
+    <div class="section-label">Derived</div>
+    <div class="derived-grid">
+      <div class="derived-item"><span>power_laser (kW)</span><span class="val" id="d_pwr_laser">—</span></div>
+      <div class="derived-item"><span>power_after_space (kW)</span><span class="val" id="d_pwr_space">—</span></div>
+      <div class="derived-item"><span>power_at_ground (kW)</span><span class="val" id="d_pwr_ground">—</span></div>
+    </div>
+    <div class="chart-container"><canvas id="chart_waterfall_tx"></canvas></div>
+  </div>
+</div>
+
+<!-- BLOCK 8: Ground Conversion -->
+<div class="block b8" id="block8">
+  <div class="block-header" onclick="toggleBlock('block8')">
+    <span class="num">8</span><span class="title">Ground Conversion</span><span class="arrow">&#9660;</span>
+  </div>
+  <div class="block-body">
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">efficiency_receiver</span><span class="current-val" id="d_eff_recv">0.30</span></div>
+      <div class="slider-row"><span>0.05</span><input type="range" id="s_eff_recv" min="0.05" max="0.90" value="0.30" step="0.01" oninput="update()"><span>0.90</span></div>
+      <div class="suggested-range" data-slider="s_eff_recv" data-lo="0.15" data-hi="0.69" data-rec="0.30"></div>
+      <div class="slider-hint">Suggested: 0.15–0.69 &nbsp;|&nbsp; Rec: 0.30 (Si PV) &nbsp;|&nbsp; VMJ: 0.50–0.65 &nbsp;|&nbsp; Lab: 0.689 (Helmers)</div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">efficiency_inverter</span><span class="current-val" id="d_eff_inv">0.97</span></div>
+      <div class="slider-row"><span>0.80</span><input type="range" id="s_eff_inv" min="0.80" max="0.99" value="0.97" step="0.01" oninput="update()"><span>0.99</span></div>
+      <div class="suggested-range" data-slider="s_eff_inv" data-lo="0.93" data-hi="0.99" data-rec="0.97"></div>
+      <div class="slider-hint">Suggested: 0.93–0.99 &nbsp;|&nbsp; Rec: 0.97 (commercial standard)</div>
+    </div>
+    <div class="section-label">Derived</div>
+    <div class="derived-grid">
+      <div class="derived-item"><span>power_dc (kW)</span><span class="val" id="d_pwr_dc">—</span></div>
+      <div class="derived-item"><span>power_to_grid (kW)</span><span class="val" id="d_pwr_grid">—</span></div>
+    </div>
+    <div class="sys-eff">System Efficiency: <span id="d_sys_eff">—</span></div>
+    <div class="chart-container wide"><canvas id="chart_power_chain"></canvas></div>
+  </div>
+</div>
+
+<!-- BLOCK 9: LCOE -->
+<div class="block b9" id="block9">
+  <div class="block-header" onclick="toggleBlock('block9')">
+    <span class="num">9</span><span class="title">LCOE — Levelized Cost of Energy</span><span class="arrow">&#9660;</span>
+  </div>
+  <div class="block-body">
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">satellite_lifetime (years)</span><span class="current-val" id="d_lifetime">15</span></div>
+      <div class="slider-row"><span>3</span><input type="range" id="s_lifetime" min="3" max="50" value="15" step="1" oninput="update()"><span>50</span></div>
+      <div class="suggested-range" data-slider="s_lifetime" data-lo="10" data-hi="25" data-rec="15"></div>
+      <div class="slider-hint">Suggested: 10–25 yrs &nbsp;|&nbsp; Rec: 15 (GEO design life) &nbsp;|&nbsp; Some GEO sats last 20+</div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">discount_rate</span><span class="current-val" id="d_disc_rate">0.10</span></div>
+      <div class="slider-row"><span>0.01</span><input type="range" id="s_disc_rate" min="0.01" max="0.30" value="0.10" step="0.01" oninput="update()"><span>0.30</span></div>
+      <div class="suggested-range" data-slider="s_disc_rate" data-lo="0.05" data-hi="0.15" data-rec="0.10"></div>
+      <div class="slider-hint">Suggested: 5–15% &nbsp;|&nbsp; Rec: 10% (space venture WACC) &nbsp;|&nbsp; Terrestrial energy: 5–8%</div>
+    </div>
+    <div class="section-label">Derived</div>
+    <div class="derived-grid">
+      <div class="derived-item"><span>CRF</span><span class="val" id="d_crf">—</span></div>
+      <div class="derived-item"><span>annualized_capex</span><span class="val" id="d_ann_capex">—</span></div>
+      <div class="derived-item"><span>annualized_opex</span><span class="val" id="d_ann_opex">—</span></div>
+      <div class="derived-item"><span>annualized_total</span><span class="val" id="d_ann_total">—</span></div>
+      <div class="derived-item"><span>avg_degradation_factor</span><span class="val" id="d_avg_deg">—</span></div>
+      <div class="derived-item"><span>power_avg_fleet (kW)</span><span class="val" id="d_pwr_avg_fleet">—</span></div>
+      <div class="derived-item"><span>annual_energy (MWh)</span><span class="val" id="d_ann_energy">—</span></div>
+    </div>
+    <div class="lcoe-hero">
+      <div class="lcoe-val" id="d_lcoe_val">—</div>
+      <div class="lcoe-unit">$/MWh</div>
+      <div class="lcoe-multiple" id="d_lcoe_mult">—</div>
+    </div>
+    <div class="section-label">Cost Breakdown (CAPEX vs OPEX)</div>
+    <div class="breakdown-bar" id="cost_breakdown_bar"></div>
+    <div class="chart-container"><canvas id="chart_lcoe_compare"></canvas></div>
+  </div>
+</div>
+
+<!-- BLOCK S: Sensitivity -->
+<div class="block bS" id="blockS">
+  <div class="block-header" onclick="toggleBlock('blockS')">
+    <span class="num">S</span><span class="title">Sensitivity Analysis</span><span class="arrow">&#9660;</span>
+  </div>
+  <div class="block-body">
+    <div class="slider-group">
+      <div class="slider-label"><span class="name">Sensitivity Range (&#177;%)</span><span class="current-val" id="d_sens_pct">&#177;20%</span></div>
+      <div class="slider-row"><span>5%</span><input type="range" id="s_sens_pct" min="5" max="100" value="20" step="5" oninput="update()"><span>100%</span></div>
+    </div>
+    <p style="font-size:13px;color:#555;margin-bottom:12px" id="sens_desc">Tornado chart: LCOE impact when each variable moves &plusmn;20% from its current value</p>
+    <div class="chart-container wide"><canvas id="chart_tornado"></canvas></div>
+  </div>
+</div>
+
+<!-- BLOCK R: Sources -->
+<div class="block bR" id="blockR">
+  <div class="block-header" onclick="toggleBlock('blockR')">
+    <span class="num">R</span><span class="title">Sources &amp; References</span><span class="arrow collapsed">&#9660;</span>
+  </div>
+  <div class="block-body hidden">
+    <div class="sources-section">
+      <p style="font-size:11px; color:#666; margin-bottom:12px;">All citations in Chicago 17th edition bibliography format.</p>
+
+      <h4>Block 1 — System Settings</h4>
+      <ul>
+        <li><strong>GEO sun exposure (99%):</strong> NOAA Office of Satellite and Product Operations. "GOES Eclipse Schedule." Accessed April 19, 2026. <a href="https://www.ospo.noaa.gov/Operations/Spacecraft/eclipse.html" target="_blank">ospo.noaa.gov</a>. Max 72-minute eclipse near equinox, 44-day seasons twice/year yields ~99% annual sun exposure.</li>
+        <li><strong>Solar irradiance (1,361 W/m²):</strong> Kopp, Greg, and Judith L. Lean. "A New, Lower Value of Total Solar Irradiance: Evidence and Climate Significance." <em>Geophysical Research Letters</em> 38, no. 1 (2011). <a href="https://science.nasa.gov/sun/" target="_blank">NASA Sun Science</a>.</li>
+        <li><strong>Terrestrial LCOE benchmark ($55/MWh):</strong> Lazard. "Lazard's Levelized Cost of Energy Analysis — Version 17.0." June 2024. <a href="https://www.lazard.com/media/xemfey0k/lazards-lcoeplus-june-2024-_vf.pdf" target="_blank">Lazard LCOE+ v17 PDF</a>. US utility-scale solar $29–92/MWh standalone; solar+storage $60–210/MWh. Midpoint ~$55/MWh.</li>
+      </ul>
+
+      <h4>Block 2 — Satellite Design</h4>
+      <ul>
+        <li><strong>Overview Energy concept &amp; satellite specs:</strong> De Chant, Tim. "Overview Energy Wants to Beam Energy from Space to Existing Solar Farms." <em>TechCrunch</em>, December 10, 2025. <a href="https://techcrunch.com/2025/12/10/overview-energy-wants-to-beam-energy-from-space-to-existing-solar-farms/" target="_blank">TechCrunch</a>. Confirms NIR laser beaming to existing solar farms, ~10,000 kg class satellite, 90%+ deployable solar array.</li>
+        <li><strong>Jupiter-3 mass (9,200 kg):</strong> Krebs, Gunter D. "Jupiter 3 (EchoStar 24)." Gunter's Space Page. Accessed April 19, 2026. <a href="https://space.skyrocket.de/doc_sdat/jupiter-3.htm" target="_blank">space.skyrocket.de</a>. Largest GEO commercial satellite as mass reference.</li>
+        <li><strong>ROSA/iROSA specific power (175 W/kg):</strong> Redwire Space. "ROSA: Roll-Out Solar Array." Product Flysheet. June 2023. <a href="https://rdw.com/wp-content/uploads/2023/06/redwire-roll-out-solar-array-flysheet.pdf" target="_blank">Redwire Flysheet PDF</a>. Current ROSA: 100–120 W/kg; our 175 W/kg assumes next-generation flexible arrays with triple-junction GaAs cells.</li>
+      </ul>
+
+      <h4>Block 3 — Launch Vehicle</h4>
+      <ul>
+        <li><strong>Falcon Heavy ($150M expendable, 26,700 kg GTO):</strong> SpaceX. "Falcon Heavy." Accessed April 19, 2026. <a href="https://www.spacex.com/vehicles/falcon-heavy/" target="_blank">SpaceX</a>. Sheetz, Michael. "Elon Musk: SpaceX Falcon Heavy Costs $150 Million at Most." <em>CNBC</em>, February 12, 2018. <a href="https://www.cnbc.com/2018/02/12/elon-musk-spacex-falcon-heavy-costs-150-million-at-most.html" target="_blank">CNBC</a>. Note: $97M is reusable config (8,000 kg GTO). Expendable: $150M for 26,700 kg GTO.</li>
+        <li><strong>New Glenn (13,000 kg GTO):</strong> Blue Origin. "New Glenn." Accessed April 19, 2026. <a href="https://www.blueorigin.com/new-glenn" target="_blank">Blue Origin</a>. First orbital flight January 16, 2025. No official pricing; $60–90M range from industry estimates.</li>
+        <li><strong>Starship estimates:</strong> SpaceX. "Starship." Accessed April 19, 2026. <a href="https://www.spacex.com/vehicles/starship/" target="_blank">SpaceX</a>. 21,000 kg GTO without refueling. Conservative pricing ~$150M (Starlab contract benchmark); optimistic ~$50M (mature reusability).</li>
+      </ul>
+
+      <h4>Block 4 — CAPEX</h4>
+      <ul>
+        <li><strong>Wright's Law (85% learning rate):</strong> Wright, Theodore Paul. "Factors Affecting the Cost of Airplanes." <em>Journal of the Aeronautical Sciences</em> 3, no. 4 (1936): 122–128. Original formulation: 15% cost reduction per doubling of cumulative production.</li>
+        <li><strong>Wright's Law application:</strong> ARK Invest. "Wright's Law." Accessed April 19, 2026. <a href="https://www.ark-invest.com/wrights-law" target="_blank">ARK Invest</a>. Explains learning curve dynamics and empirical validation across industries.</li>
+        <li><strong>Manufacturing cost ($10,000/kg):</strong> Estimated from GEO satellite industry data. Traditional GEO comms: $50,000–60,000/kg; Starlink mass-production: ~$1,500/kg. SBSP power satellite (mostly commodity solar arrays + laser) estimated at $10,000/kg fully burdened — conservative for high-volume production.</li>
+      </ul>
+
+      <h4>Blocks 5–6 — OPEX &amp; Energy Production</h4>
+      <ul>
+        <li><strong>GEO satellite design life (15 years):</strong> Kurtin, Owen D. "Satellite Life Extension: Reaching for the Holy Grail." <em>Via Satellite</em>, March 1, 2013. <a href="https://www.satellitetoday.com/uncategorized/2013/03/01/satellite-life-extension-reaching-for-the-holy-grail/" target="_blank">Via Satellite</a>. Industry-standard 15-year GEO design life, limited by station-keeping propellant and radiation degradation.</li>
+        <li><strong>GaAs degradation (1.5%/yr):</strong> Meng, J. R., J. Feng, Q. Sun, Z. Q. Pan, and T. Y. Liu. "Degradation Model of the Orbiting Current for GaInP/GaAs/Ge Triple-Junction Solar Cells Used on Satellite." <em>Solar Energy</em> 122 (2015): 464–471. <a href="https://doi.org/10.1016/j.solener.2015.09.028" target="_blank">doi:10.1016/j.solener.2015.09.028</a>.</li>
+        <li><strong>GaAs radiation effects (review):</strong> Raya-Armenta, José Maurilio, Najmeh Bazmohammadi, Juan C. Vasquez, and Josep M. Guerrero. "A Short Review of Radiation-Induced Degradation of III–V Photovoltaic Cells for Space Applications." <em>Solar Energy Materials and Solar Cells</em> 233 (2021): 111379. <a href="https://doi.org/10.1016/j.solmat.2021.111379" target="_blank">doi:10.1016/j.solmat.2021.111379</a>.</li>
+        <li><strong>GaAs radiation handbook:</strong> Anspaugh, B. E. <em>GaAs Solar Cell Radiation Handbook</em>. JPL Publication 96-9. Pasadena, CA: Jet Propulsion Laboratory, 1996. <a href="https://ntrs.nasa.gov/citations/19970010878" target="_blank">NASA NTRS</a>.</li>
+        <li><strong>Bus power (10 kW):</strong> Based on Boeing 702MP (6–12 kW payload power) and Airbus Eurostar (up to 16 kW). 10 kW represents typical large GEO bus housekeeping load.</li>
+        <li><strong>O&amp;M (2% of satellite value/yr):</strong> Industry standard for GEO satellite operations. Range: 1–3%. Covers operations center, station-keeping, beam pointing, health monitoring, anomaly resolution.</li>
+      </ul>
+
+      <h4>Block 7 — Transmission</h4>
+      <ul>
+        <li><strong>940 nm laser WPE (50% commercial baseline):</strong> Knigge, Andrea, Götz Erbert, Johan Jonsson, Wolfgang Pittroff, Rüdiger Staske, Bernd Sumpf, Markus Weyers, and Günter Tränkle. "Passively Cooled 940 nm Laser Bars with 73% Wall-Plug Efficiency at 70 W and 25°C." <em>Electronics Letters</em> 41, no. 5 (2005): 250–251. <a href="https://digital-library.theiet.org/doi/10.1049/el%3A20058180" target="_blank">IET Digital Library</a>. Lab demonstrations reach 73–76% WPE; our 50% represents conservative commercial system estimate.</li>
+        <li><strong>940 nm DFB laser:</strong> Zhao, Fang, Cuiluan Wang, Zhenwu Liu, Wang Xing, Suping Liu, Lingni Zhu, and Xiaoyu Ma. "High-Power 940 nm DFB Laser Diode with Large Optical Cavity." <em>Optics Letters</em> 49, no. 17 (2024): 4799–4802. <a href="https://opg.optica.org/ol/abstract.cfm?uri=ol-49-17-4799" target="_blank">Optica</a>.</li>
+        <li><strong>Atmospheric transmission at 940 nm (65%):</strong> Thomas, Michael E. "Estimates of Near-Infrared Atmospheric Window Absorption." <em>Johns Hopkins APL Technical Digest</em> 28, no. 3 (2010): 264–271. <a href="https://secwww.jhuapl.edu/techdigest/content/techdigest/pdf/V28-N03/28-03-Thomas.pdf" target="_blank">JHU APL Technical Digest PDF</a>. Note: 940 nm falls in a water vapor absorption band; 65% is a blended annual average for arid US sites (AZ/NV). Highly geographically variable (range: 40–80%).</li>
+      </ul>
+
+      <h4>Block 8 — Ground Conversion</h4>
+      <ul>
+        <li><strong>Si PV spectral response at 940 nm (30%):</strong> Honsberg, Christiana B., and Stuart G. Bowden. "Spectral Response." <em>Photovoltaics Education Website</em>. PVEducation.org, 2019. <a href="https://www.pveducation.org/pvcdrom/solar-cell-operation/spectral-response" target="_blank">PVEducation</a>. 940 nm is near Si bandgap edge (1.1 eV); conversion efficiency ~30% for standard Si PV under monochromatic illumination.</li>
+        <li><strong>VMJ/laser power converter (50–65% potential):</strong> Helmers, Henning, Elisa Lopez, Oliver Höhn, David Lackner, Jan Schön, Martin Schauerte, Matthias Schachtner, Frank Dimroth, and Andreas W. Bett. "68.9% Efficient GaAs-Based Photonic Power Conversion Enabled by Photon Recycling and Optical Resonance." <em>Physica Status Solidi RRL</em> 15, no. 7 (2021): 2100113. <a href="https://doi.org/10.1002/pssr.202100113" target="_blank">doi:10.1002/pssr.202100113</a>. Demonstrates pathway to &gt;50% receiver efficiency with optimized III-V cells.</li>
+        <li><strong>Inverter efficiency (97%):</strong> Industry standard for commercial string/central inverters (SMA Sunny Central, Enphase IQ8, SolarEdge). Well-established at 96–98% for utility-scale installations.</li>
+      </ul>
+
+      <h4>Block 9 — LCOE &amp; Financial</h4>
+      <ul>
+        <li><strong>Discount rate / WACC (10%):</strong> McKeown, Ben, Jeff Coulton, Serkan Saydam, and Andrew G. Dempster. "What Is an Appropriate Investment Hurdle Rate for Commercial Space Resource Development Projects?" <em>Space Policy</em> 70 (November 2024): 101630. <a href="https://doi.org/10.1016/j.spacepol.2024.101630" target="_blank">doi:10.1016/j.spacepol.2024.101630</a>. Space ventures typically 10–15% WACC.</li>
+      </ul>
+
+      <h4>General References</h4>
+      <ul>
+        <li>Rodgers, Erica, Ellen Gertsen, Jordan Sotudeh, Carie Mullins, Amanda Hernandez, Hanh Nguyen Le, Phil Smith, and Nikolai Joseph. <em>Space-Based Solar Power</em>. Washington, DC: NASA Office of Technology, Policy, and Strategy, January 2024. <a href="https://www.nasa.gov/wp-content/uploads/2024/01/otps-sbsp-report-final-tagged-approved-1-8-24-tagged-v2.pdf" target="_blank">NASA OTPS Report PDF</a>.</li>
+        <li>Vedda, James A., and Karen L. Jones. "Space-Based Solar Power: A Near-Term Investment Decision." The Aerospace Corporation Center for Space Policy and Strategy, October 6, 2020. <a href="https://aerospace.org/sites/default/files/2020-10/Vedda-Jones_SolarPower_20201006_0.pdf" target="_blank">Aerospace Corp PDF</a>.</li>
+        <li>De Chant, Tim. "Overview Energy Wants to Beam Energy from Space to Existing Solar Farms." <em>TechCrunch</em>, December 10, 2025. <a href="https://techcrunch.com/2025/12/10/overview-energy-wants-to-beam-energy-from-space-to-existing-solar-farms/" target="_blank">TechCrunch</a>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<footer>Model architecture: TEA_ARCHITECTURE.md &bull; Built for TTV Final Paper &bull; Critchfield-Jain, Sharma, Styslinger</footer>
+
+<script>
+/* ====== CONSTANTS ====== */
+const SOLAR_IRRADIANCE_GEO = 1361;
+const SUN_EXPOSURE = 0.99;
+const STD_IRRADIANCE = 1000;
+const EFF_SPACE_PROP = 1.00;
+
+const VEHICLES = [
+  { name: "Falcon Heavy Expendable", cost: 150e6, capacity: 26700 },
+  { name: "Starship Conservative",   cost: 150e6, capacity: 15000 },
+  { name: "Starship Optimistic",     cost: 50e6,  capacity: 21000 },
+  { name: "New Glenn Conservative",  cost: 90e6,  capacity: 13000 },
+  { name: "New Glenn Optimistic",    cost: 60e6,  capacity: 13000 }
+];
+
+/* ====== CHART INSTANCES ====== */
+let chartCapexPie = null;
+let chartDegradation = null;
+let chartWaterfallTx = null;
+let chartPowerChain = null;
+let chartLcoeCompare = null;
+let chartTornado = null;
+
+/* ====== HELPERS ====== */
+function fmt(v) { return v.toLocaleString('en-US'); }
+function fmtD(v, d) { return v.toFixed(d); }
+function fmtMoney(v) { return '$' + v.toLocaleString('en-US', {maximumFractionDigits:0}); }
+function fmtMoneyM(v) { return '$' + (v/1e6).toFixed(1) + 'M'; }
+function fmtMoneyB(v) { return '$' + (v/1e9).toFixed(2) + 'B'; }
+function fmtBig(v) {
+  if (Math.abs(v) >= 1e9) return fmtMoneyB(v);
+  if (Math.abs(v) >= 1e6) return fmtMoneyM(v);
+  return fmtMoney(v);
+}
+function gv(id) { return parseFloat(document.getElementById(id).value); }
+
+function getSelectedLaunch() {
+  const radios = document.getElementsByName('launch');
+  for (const r of radios) { if (r.checked) return parseInt(r.value); }
+  return 0;
+}
+
+function toggleBlock(id) {
+  const block = document.getElementById(id);
+  const body = block.querySelector('.block-body');
+  const arrow = block.querySelector('.arrow');
+  body.classList.toggle('hidden');
+  arrow.classList.toggle('collapsed');
+}
+
+/* ====== RADIO STYLING ====== */
+function updateRadioStyles() {
+  const labels = document.querySelectorAll('#rg_launch label');
+  labels.forEach(l => {
+    const input = l.querySelector('input');
+    if (input.checked) l.classList.add('active');
+    else l.classList.remove('active');
+  });
+}
+
+/* ====== CORE LCOE CALC ====== */
+function calcLCOE(overrides) {
+  overrides = overrides || {};
+
+  const numSats = overrides.number_satellites !== undefined ? overrides.number_satellites : gv('s_num_sats');
+  const massSat = overrides.mass_satellite !== undefined ? overrides.mass_satellite : gv('s_mass_sat');
+  const fracSolar = overrides.fraction_solar_array !== undefined ? overrides.fraction_solar_array : gv('s_frac_solar');
+  const specPower = overrides.specific_power_array !== undefined ? overrides.specific_power_array : gv('s_spec_power');
+  const launchIdx = getSelectedLaunch();
+  const costMfgKg = overrides.cost_mfg_per_kg !== undefined ? overrides.cost_mfg_per_kg : gv('s_cost_mfg_kg');
+  const learningRate = overrides.learning_rate !== undefined ? overrides.learning_rate : gv('s_learning');
+  const opexFrac = overrides.opex_frac !== undefined ? overrides.opex_frac : gv('s_opex_frac');
+  const degRate = overrides.degradation_rate !== undefined ? overrides.degradation_rate : gv('s_deg_rate');
+  const busPower = overrides.bus_power !== undefined ? overrides.bus_power : gv('s_bus_power');
+  const effLaser = overrides.efficiency_laser !== undefined ? overrides.efficiency_laser : gv('s_eff_laser');
+  const effAtmo = overrides.efficiency_atmosphere !== undefined ? overrides.efficiency_atmosphere : gv('s_eff_atmo');
+  const effRecv = overrides.efficiency_receiver !== undefined ? overrides.efficiency_receiver : gv('s_eff_recv');
+  const effInv = overrides.efficiency_inverter !== undefined ? overrides.efficiency_inverter : gv('s_eff_inv');
+  const lifetime = overrides.satellite_lifetime !== undefined ? overrides.satellite_lifetime : gv('s_lifetime');
+  const discRate = overrides.discount_rate !== undefined ? overrides.discount_rate : gv('s_disc_rate');
+
+  const vehicle = VEHICLES[launchIdx];
+
+  // Manufacturing with Wright's law
+  const costFirst = massSat * costMfgKg;
+  const b = Math.log2(learningRate);
+  let totalMfg = 0;
+  for (let i = 1; i <= numSats; i++) {
+    totalMfg += costFirst * Math.pow(i, b);
+  }
+  const avgMfg = totalMfg / numSats;
+
+  // Launch — multi-satellite-per-launch when sat mass < vehicle capacity
+  const satsPerLaunch = massSat <= vehicle.capacity ? Math.max(1, Math.floor(vehicle.capacity / massSat)) : 0;
+  const totalLaunches = satsPerLaunch > 0 ? Math.ceil(numSats / satsPerLaunch) : Infinity;
+  const totalLaunch = totalLaunches * vehicle.cost;
+
+  // CAPEX
+  const totalCapex = totalMfg + totalLaunch;
+
+  // OPEX
+  const annualOpex = opexFrac * totalCapex;
+
+  // Energy chain (per satellite)
+  const massSolarArray = massSat * fracSolar;
+  const powerStd = massSolarArray * specPower / 1000; // kW at standard
+  const powerGeo = powerStd * (SOLAR_IRRADIANCE_GEO / STD_IRRADIANCE);
+  const powerGross = powerGeo * SUN_EXPOSURE;
+  const powerAvail = powerGross - busPower;
+
+  // Transmission
+  const powerLaser = powerAvail * effLaser;
+  const powerSpace = powerLaser * EFF_SPACE_PROP;
+  const powerGround = powerSpace * effAtmo;
+
+  // Ground conversion
+  const powerDC = powerGround * effRecv;
+  const powerGrid = powerDC * effInv;
+
+  // LCOE
+  const crf = (discRate * Math.pow(1 + discRate, lifetime)) / (Math.pow(1 + discRate, lifetime) - 1);
+  const annCapex = crf * totalCapex;
+  const annTotal = annCapex + annualOpex;
+
+  // Average degradation factor
+  let degSum = 0;
+  for (let y = 0; y < lifetime; y++) {
+    degSum += Math.pow(1 - degRate, y);
+  }
+  const avgDeg = degSum / lifetime;
+
+  const powerAvgFleet = powerGrid * numSats * avgDeg;
+  const annualEnergy = powerAvgFleet * 8760 / 1000; // MWh
+  const lcoe = (annTotal / annualEnergy) * 1000; // $/MWh (annTotal is $ , annualEnergy MWh => multiply by 1000 to get from k$ to $... wait)
+
+  // annTotal is in $, annualEnergy is in MWh
+  // LCOE = annTotal / annualEnergy => $/MWh
+  const lcoeVal = annTotal / annualEnergy;
+
+  return lcoeVal;
+}
+
+/* ====== MAIN UPDATE ====== */
+function update() {
+  updateRadioStyles();
+
+  const numSats = gv('s_num_sats');
+  const massSat = gv('s_mass_sat');
+  const fracSolar = gv('s_frac_solar');
+  const specPower = gv('s_spec_power');
+  const launchIdx = getSelectedLaunch();
+  const costMfgKg = gv('s_cost_mfg_kg');
+  const learningRate = gv('s_learning');
+  const opexFrac = gv('s_opex_frac');
+  const degRate = gv('s_deg_rate');
+  const busPower = gv('s_bus_power');
+  const effLaser = gv('s_eff_laser');
+  const effAtmo = gv('s_eff_atmo');
+  const effRecv = gv('s_eff_recv');
+  const effInv = gv('s_eff_inv');
+  const lifetime = gv('s_lifetime');
+  const discRate = gv('s_disc_rate');
+  const sensPct = gv('s_sens_pct');
+
+  // Display slider values
+  document.getElementById('d_num_sats').textContent = numSats;
+  document.getElementById('d_mass_sat').textContent = fmt(massSat);
+  document.getElementById('d_frac_solar').textContent = fmtD(fracSolar, 2);
+  document.getElementById('d_spec_power').textContent = specPower;
+  document.getElementById('d_cost_mfg_kg').textContent = fmtMoney(costMfgKg);
+  document.getElementById('d_learning').textContent = fmtD(learningRate, 2);
+  document.getElementById('d_opex_frac').textContent = fmtD(opexFrac, 3);
+  document.getElementById('d_deg_rate').textContent = fmtD(degRate, 3);
+  document.getElementById('d_bus_power').textContent = busPower;
+  document.getElementById('d_eff_laser').textContent = fmtD(effLaser, 2);
+  document.getElementById('d_eff_atmo').textContent = fmtD(effAtmo, 2);
+  document.getElementById('d_eff_recv').textContent = fmtD(effRecv, 2);
+  document.getElementById('d_eff_inv').textContent = fmtD(effInv, 2);
+  document.getElementById('d_lifetime').textContent = lifetime;
+  document.getElementById('d_disc_rate').textContent = fmtD(discRate, 2);
+  document.getElementById('d_sens_pct').textContent = '\u00B1' + sensPct + '%';
+  document.getElementById('sens_desc').textContent = 'Tornado chart: LCOE impact when each variable moves \u00B1' + sensPct + '% from its current value';
+
+  const vehicle = VEHICLES[launchIdx];
+  const terrLCOE = gv('s_terr_lcoe');
+  document.getElementById('d_terr_lcoe').textContent = '$' + terrLCOE;
+
+  // === Block 2: Satellite ===
+  const massSolarArray = massSat * fracSolar;
+  const massBus = massSat - massSolarArray;
+  document.getElementById('d_mass_solar').textContent = fmt(massSolarArray) + ' kg';
+  document.getElementById('d_mass_bus').textContent = fmt(massBus) + ' kg';
+
+  // === Block 3: Launch (multi-satellite-per-launch) ===
+  const satsPerLaunch = massSat <= vehicle.capacity ? Math.max(1, Math.floor(vehicle.capacity / massSat)) : 0;
+  const totalLaunches = satsPerLaunch > 0 ? Math.ceil(numSats / satsPerLaunch) : Infinity;
+  const totalLaunch = totalLaunches * vehicle.cost;
+
+  // Check if satellite fits
+  const errorDiv = document.getElementById('launch_error');
+  if (massSat > vehicle.capacity) {
+    errorDiv.style.color = '#c0392b';
+    errorDiv.textContent = '\u26A0 Satellite (' + fmt(massSat) + ' kg) exceeds ' + vehicle.name + ' GTO capacity (' + fmt(vehicle.capacity) + ' kg). Select a different vehicle or reduce satellite mass.';
+  } else if (satsPerLaunch > 1) {
+    errorDiv.style.color = '#27ae60';
+    errorDiv.innerHTML = '\u2705 <strong>' + satsPerLaunch + ' satellites per launch</strong> (' + fmt(massSat) + ' kg \u00D7 ' + satsPerLaunch + ' = ' + fmt(massSat * satsPerLaunch) + ' kg of ' + fmt(vehicle.capacity) + ' kg capacity). Effective cost/sat: ' + fmtBig(vehicle.cost / satsPerLaunch);
+  } else {
+    errorDiv.style.color = '#c0392b';
+    errorDiv.textContent = '';
+  }
+
+  // Build comparison table
+  const tbody = document.getElementById('launch_tbody');
+  tbody.innerHTML = '';
+  VEHICLES.forEach((v, i) => {
+    const spl = massSat <= v.capacity ? Math.max(1, Math.floor(v.capacity / massSat)) : 0;
+    const tl = spl > 0 ? Math.ceil(numSats / spl) : Infinity;
+    const tc = spl > 0 ? tl * v.cost : Infinity;
+    const row = document.createElement('tr');
+    if (i === launchIdx) row.className = 'active-row';
+    if (spl === 0) {
+      row.innerHTML = '<td>' + v.name + '</td><td>' + fmtMoneyM(v.cost) + '</td><td>' + fmt(v.capacity) + '</td><td colspan="3" style="color:#c0392b">\u26A0 Satellite too heavy</td>';
+    } else {
+      row.innerHTML = '<td>' + v.name + '</td><td>' + fmtMoneyM(v.cost) + '</td><td>' + fmt(v.capacity) + '</td><td' + (spl > 1 ? ' style="color:#27ae60;font-weight:700"' : '') + '>' + spl + '</td><td>' + tl + '</td><td>' + fmtBig(tc) + '</td>';
+    }
+    tbody.appendChild(row);
+  });
+
+  // === Block 4: CAPEX ===
+  const costFirst = massSat * costMfgKg;
+  const b = Math.log2(learningRate);
+  let totalMfg = 0;
+  for (let i = 1; i <= numSats; i++) {
+    totalMfg += costFirst * Math.pow(i, b);
+  }
+  const avgMfg = totalMfg / numSats;
+  const totalCapex = totalMfg + totalLaunch;
+
+  document.getElementById('d_mfg_first').textContent = fmtBig(costFirst);
+  document.getElementById('d_avg_mfg').textContent = fmtBig(avgMfg);
+  document.getElementById('d_total_mfg').textContent = fmtBig(totalMfg);
+  document.getElementById('d_total_launch').textContent = fmtBig(totalLaunch);
+  document.getElementById('d_total_capex').textContent = fmtBig(totalCapex);
+
+  renderCapexPie(totalMfg, totalLaunch);
+
+  // === Block 5: OPEX ===
+  const annualOpex = opexFrac * totalCapex;
+  document.getElementById('d_annual_opex').textContent = fmtBig(annualOpex);
+
+  // === Block 6: Energy ===
+  const powerStd = massSolarArray * specPower / 1000;
+  const powerGeo = powerStd * (SOLAR_IRRADIANCE_GEO / STD_IRRADIANCE);
+  const powerGross = powerGeo * SUN_EXPOSURE;
+  const powerAvail = powerGross - busPower;
+
+  document.getElementById('d_pwr_std').textContent = fmtD(powerStd, 1);
+  document.getElementById('d_pwr_geo').textContent = fmtD(powerGeo, 1);
+  document.getElementById('d_pwr_gross').textContent = fmtD(powerGross, 1);
+  document.getElementById('d_pwr_avail').textContent = fmtD(powerAvail, 1);
+
+  renderDegradationChart(powerAvail, degRate);
+
+  // === Block 7: Transmission ===
+  const powerLaser = powerAvail * effLaser;
+  const powerSpace = powerLaser * EFF_SPACE_PROP;
+  const powerGround = powerSpace * effAtmo;
+
+  document.getElementById('d_pwr_laser').textContent = fmtD(powerLaser, 1);
+  document.getElementById('d_pwr_space').textContent = fmtD(powerSpace, 1);
+  document.getElementById('d_pwr_ground').textContent = fmtD(powerGround, 1);
+
+  renderWaterfallTx(powerAvail, powerLaser, powerSpace, powerGround);
+
+  // === Block 8: Ground ===
+  const powerDC = powerGround * effRecv;
+  const powerGrid = powerDC * effInv;
+
+  document.getElementById('d_pwr_dc').textContent = fmtD(powerDC, 1);
+  document.getElementById('d_pwr_grid').textContent = fmtD(powerGrid, 1);
+
+  const sysEff = (powerGrid / powerAvail) * 100;
+  document.getElementById('d_sys_eff').textContent = fmtD(sysEff, 2) + '%';
+
+  renderPowerChain(powerAvail, powerLaser, powerSpace, powerGround, powerDC, powerGrid);
+
+  // === Block 9: LCOE ===
+  const crf = (discRate * Math.pow(1 + discRate, lifetime)) / (Math.pow(1 + discRate, lifetime) - 1);
+  const annCapex = crf * totalCapex;
+  const annTotal = annCapex + annualOpex;
+
+  let degSum = 0;
+  for (let y = 0; y < lifetime; y++) {
+    degSum += Math.pow(1 - degRate, y);
+  }
+  const avgDeg = degSum / lifetime;
+
+  const powerAvgFleet = powerGrid * numSats * avgDeg;
+  const annualEnergy = powerAvgFleet * 8760 / 1000;
+  const lcoe = annTotal / annualEnergy;
+
+  document.getElementById('d_crf').textContent = fmtD(crf, 4);
+  document.getElementById('d_ann_capex').textContent = fmtBig(annCapex);
+  document.getElementById('d_ann_opex').textContent = fmtBig(annualOpex);
+  document.getElementById('d_ann_total').textContent = fmtBig(annTotal);
+  document.getElementById('d_avg_deg').textContent = fmtD(avgDeg, 4);
+  document.getElementById('d_pwr_avg_fleet').textContent = fmtD(powerAvgFleet, 1);
+  document.getElementById('d_ann_energy').textContent = fmt(Math.round(annualEnergy));
+
+  document.getElementById('d_lcoe_val').textContent = fmtMoney(Math.round(lcoe));
+  const multiple = lcoe / terrLCOE;
+  document.getElementById('d_lcoe_mult').textContent = fmtD(multiple, 1) + 'x terrestrial ($' + terrLCOE + '/MWh)';
+
+  // Parity indicator
+  if (multiple <= 1) {
+    document.getElementById('d_lcoe_mult').style.color = '#27ae60';
+    document.getElementById('d_lcoe_mult').textContent += ' \u2714 PARITY ACHIEVED';
+  } else if (multiple <= 5) {
+    document.getElementById('d_lcoe_mult').style.color = '#e67e22';
+  } else {
+    document.getElementById('d_lcoe_mult').style.color = '#e74c3c';
+  }
+
+  // Cost breakdown bar
+  const capexPct = (annCapex / annTotal) * 100;
+  const opexPct = (annualOpex / annTotal) * 100;
+  document.getElementById('cost_breakdown_bar').innerHTML =
+    '<div class="segment" style="width:' + capexPct + '%;background:#c0392b">CAPEX ' + fmtD(capexPct,1) + '%</div>' +
+    '<div class="segment" style="width:' + opexPct + '%;background:#2980b9">OPEX ' + fmtD(opexPct,1) + '%</div>';
+
+  renderLcoeCompare(lcoe, terrLCOE);
+  renderTornado();
+  renderSuggestedRanges();
+}
+
+/* ====== CHART RENDERERS ====== */
+
+function renderCapexPie(mfg, launch) {
+  const ctx = document.getElementById('chart_capex_pie').getContext('2d');
+  if (chartCapexPie) chartCapexPie.destroy();
+  chartCapexPie = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Manufacturing (' + fmtBig(mfg) + ')', 'Launch (' + fmtBig(launch) + ')'],
+      datasets: [{
+        data: [mfg, launch],
+        backgroundColor: ['#e74c3c', '#3498db'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 12 } } }
+      }
+    }
+  });
+}
+
+function renderDegradationChart(powerAvail, degRate) {
+  const ctx = document.getElementById('chart_degradation').getContext('2d');
+  if (chartDegradation) chartDegradation.destroy();
+  const labels = [];
+  const data = [];
+  for (let y = 0; y <= 25; y++) {
+    labels.push('Y' + y);
+    data.push(powerAvail * Math.pow(1 - degRate, y));
+  }
+  chartDegradation = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Available Power (kW)',
+        data: data,
+        borderColor: '#27ae60',
+        backgroundColor: 'rgba(39,174,96,0.1)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'kW' } }
+      },
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: '25-Year Power Degradation (per satellite)' }
+      }
+    }
+  });
+}
+
+function renderWaterfallTx(avail, laser, space, ground) {
+  const ctx = document.getElementById('chart_waterfall_tx').getContext('2d');
+  if (chartWaterfallTx) chartWaterfallTx.destroy();
+  chartWaterfallTx = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Available', 'After Laser', 'After Space', 'At Ground'],
+      datasets: [{
+        label: 'Power (kW)',
+        data: [avail, laser, space, ground],
+        backgroundColor: ['#2ecc71', '#3498db', '#9b59b6', '#e67e22']
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'kW' } }
+      },
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: 'Transmission Power Waterfall' }
+      }
+    }
+  });
+}
+
+function renderPowerChain(avail, laser, space, ground, dc, grid) {
+  const ctx = document.getElementById('chart_power_chain').getContext('2d');
+  if (chartPowerChain) chartPowerChain.destroy();
+
+  const stages = [
+    { label: 'Available', value: avail, eff: null },
+    { label: 'After Laser', value: laser, eff: (laser/avail*100) },
+    { label: 'After Space Prop', value: space, eff: (space/laser*100) },
+    { label: 'At Ground', value: ground, eff: (ground/space*100) },
+    { label: 'DC Output', value: dc, eff: (dc/ground*100) },
+    { label: 'To Grid', value: grid, eff: (grid/dc*100) }
+  ];
+
+  chartPowerChain = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: stages.map(s => s.label),
+      datasets: [{
+        label: 'Power (kW)',
+        data: stages.map(s => s.value),
+        backgroundColor: ['#2ecc71','#3498db','#9b59b6','#e67e22','#e74c3c','#1abc9c']
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      scales: {
+        x: { beginAtZero: true, title: { display: true, text: 'kW' } }
+      },
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: 'Full Power Chain (per satellite)' },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const idx = context.dataIndex;
+              const s = stages[idx];
+              let txt = fmtD(s.value, 1) + ' kW';
+              if (s.eff !== null) txt += ' (stage eff: ' + fmtD(s.eff, 1) + '%)';
+              return txt;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderLcoeCompare(lcoe, terrLCOE) {
+  const ctx = document.getElementById('chart_lcoe_compare').getContext('2d');
+  if (chartLcoeCompare) chartLcoeCompare.destroy();
+  const sbspColor = lcoe <= terrLCOE ? '#27ae60' : '#e74c3c';
+  chartLcoeCompare = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Terrestrial\n($' + terrLCOE + '/MWh)', 'SBSP\n($' + fmt(Math.round(lcoe)) + '/MWh)'],
+      datasets: [{
+        label: 'LCOE ($/MWh)',
+        data: [terrLCOE, lcoe],
+        backgroundColor: ['#27ae60', sbspColor]
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: {
+          type: 'logarithmic',
+          title: { display: true, text: '$/MWh (log scale)' }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: 'SBSP vs Terrestrial LCOE' }
+      }
+    }
+  });
+}
+
+function renderTornado() {
+  const sensPct = gv('s_sens_pct') / 100;
+  const baseLCOE = calcLCOE();
+
+  const variables = [
+    { key: 'mass_satellite', label: 'mass_satellite', slider: 's_mass_sat', base: gv('s_mass_sat'), min: 1000, max: 50000 },
+    { key: 'specific_power_array', label: 'specific_power_array', slider: 's_spec_power', base: gv('s_spec_power'), min: 50, max: 500 },
+    { key: 'cost_mfg_per_kg', label: 'cost_mfg_per_kg', slider: 's_cost_mfg_kg', base: gv('s_cost_mfg_kg'), min: 500, max: 60000 },
+    { key: 'efficiency_laser', label: 'efficiency_laser', slider: 's_eff_laser', base: gv('s_eff_laser'), min: 0.10, max: 0.90 },
+    { key: 'efficiency_atmosphere', label: 'efficiency_atmosphere', slider: 's_eff_atmo', base: gv('s_eff_atmo'), min: 0.10, max: 0.95 },
+    { key: 'efficiency_receiver', label: 'efficiency_receiver', slider: 's_eff_recv', base: gv('s_eff_recv'), min: 0.05, max: 0.90 },
+    { key: 'satellite_lifetime', label: 'satellite_lifetime', slider: 's_lifetime', base: gv('s_lifetime'), min: 3, max: 50 },
+    { key: 'discount_rate', label: 'discount_rate', slider: 's_disc_rate', base: gv('s_disc_rate'), min: 0.01, max: 0.30 },
+    { key: 'fraction_solar_array', label: 'fraction_solar_array', slider: 's_frac_solar', base: gv('s_frac_solar'), min: 0.10, max: 0.99 },
+    { key: 'learning_rate', label: 'learning_rate', slider: 's_learning', base: gv('s_learning'), min: 0.50, max: 1.00 }
+  ];
+
+  const results = [];
+
+  variables.forEach(v => {
+    const lo = Math.max(v.min, v.base * (1 - sensPct));
+    const hi = Math.min(v.max, v.base * (1 + sensPct));
+
+    const overrideLo = {}; overrideLo[v.key] = lo;
+    const overrideHi = {}; overrideHi[v.key] = hi;
+
+    const lcoeLo = calcLCOE(overrideLo);
+    const lcoeHi = calcLCOE(overrideHi);
+
+    results.push({
+      label: v.label,
+      low: lcoeLo - baseLCOE,
+      high: lcoeHi - baseLCOE,
+      spread: Math.abs(lcoeHi - lcoeLo)
+    });
+  });
+
+  // Sort by spread descending
+  results.sort((a, b) => b.spread - a.spread);
+
+  const labels = results.map(r => r.label);
+  const lows = results.map(r => r.low);
+  const highs = results.map(r => r.high);
+
+  // For each variable: green = improvement (lower LCOE), red = worse (higher LCOE)
+  const lowColors = lows.map(v => v < 0 ? '#27ae60' : '#e74c3c');
+  const highColors = highs.map(v => v < 0 ? '#27ae60' : '#e74c3c');
+
+  const ctx = document.getElementById('chart_tornado').getContext('2d');
+  if (chartTornado) chartTornado.destroy();
+  chartTornado = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Low (-' + Math.round(sensPct*100) + '%)',
+          data: lows,
+          backgroundColor: lowColors
+        },
+        {
+          label: 'High (+' + Math.round(sensPct*100) + '%)',
+          data: highs,
+          backgroundColor: highColors
+        }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      scales: {
+        x: {
+          title: { display: true, text: 'Change in LCOE ($/MWh) from baseline' }
+        }
+      },
+      plugins: {
+        title: { display: true, text: 'Sensitivity Tornado — \u00B1' + Math.round(sensPct*100) + '% from current values' },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const val = context.raw;
+              return context.dataset.label + ': ' + (val >= 0 ? '+' : '') + fmtMoney(Math.round(val)) + '/MWh';
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+/* ====== SUGGESTED RANGE MARKERS ====== */
+function renderSuggestedRanges() {
+  document.querySelectorAll('.suggested-range').forEach(bar => {
+    const sliderId = bar.dataset.slider;
+    const slider = document.getElementById(sliderId);
+    if (!slider) return;
+    const sMin = parseFloat(slider.min);
+    const sMax = parseFloat(slider.max);
+    const range = sMax - sMin;
+    if (range <= 0) return;
+
+    const lo = parseFloat(bar.dataset.lo);
+    const hi = parseFloat(bar.dataset.hi);
+    const rec = parseFloat(bar.dataset.rec);
+
+    const pctLo = ((lo - sMin) / range) * 100;
+    const pctHi = ((hi - sMin) / range) * 100;
+    const pctRec = ((rec - sMin) / range) * 100;
+
+    bar.innerHTML =
+      '<div class="fill" style="left:' + pctLo + '%;width:' + (pctHi - pctLo) + '%"></div>' +
+      '<div class="marker" style="left:' + pctLo + '%"></div>' +
+      '<div class="marker" style="left:' + pctHi + '%"></div>' +
+      '<div class="marker" style="left:' + pctRec + '%;background:#e67e22;width:3px"></div>';
+  });
+}
+
+/* ====== INIT ====== */
+window.addEventListener('DOMContentLoaded', function() {
+  update();
+});
+</script>
+</body>
+</html>
