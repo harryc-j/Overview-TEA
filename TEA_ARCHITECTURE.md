@@ -56,7 +56,7 @@ Physical facts defined by the choice of architecture. Not assumptions — these 
 | solar_irradiance_geo | 1,361 | W/m² | Solar constant (AM0) | — | High | Physics constant |
 | sun_exposure_fraction | 0.99 | dimensionless | GEO eclipse analysis: max 72 min near equinox | [S1] NOAA OSPO | High | Orbital mechanics, well-characterized |
 | ground_location | US-based | — | Simplifying assumption | — | — | US terrestrial LCOE as benchmark |
-| terrestrial_lcoe_benchmark | 55 | $/MWh | Lazard 2025 LCOE report, US solar+storage midpoint | [S2] Lazard v17.0, June 2024 | High | Published industry report |
+| terrestrial_lcoe_benchmark | 60.5 | $/MWh | Lazard LCOE v17.0, standalone utility-scale solar range $29-92/MWh, arithmetic midpoint | [S2] Lazard v17.0, June 2024 | High | **CORRECTED from $55.** Midpoint of $29-92 = $60.5. Solar+storage midpoint ~$135. |
 | number_satellites | 10 | count | Model scope decision | — | — | Commercial-scale deployment (range: 10-25) |
 
 ### Formulas
@@ -78,9 +78,9 @@ Defines the satellite's physical characteristics. Outputs mass figures and power
 
 | Variable | Value | Units | Source | Source URL | Confidence | Notes |
 |----------|-------|-------|--------|-----------|------------|-------|
-| mass_satellite | 10,000 | kg | Overview Energy: "~2x large GEO comms sat." Jupiter-3 (largest GEO comms) is 9,200 kg. ViaSat-3 is ~6,400 kg. | [S3] De Chant, TechCrunch 2025; [S4] Krebs, Gunter's Space Page | Medium | Range: 8,000-15,000 kg |
-| fraction_solar_array | 0.90 | dimensionless | Overview Energy: "90%+ of spacecraft is deployable solar array" | [S3] De Chant, TechCrunch 2025 | Medium | Company claim, not independently verified. Conservative range: 0.70-0.95 |
-| specific_power_array | 175 | W/kg | Redwire ROSA/iROSA flexible arrays, current state of art | [S5] Redwire ROSA Flysheet 2023 | High | Range: 150-200 W/kg. Current ROSA: 100-120 W/kg; 175 W/kg is aspirational next-gen. Rated at STC (1,000 W/m²). Already incorporates solar cell efficiency (~30% for triple-junction GaAs). |
+| mass_satellite | 10,000 | kg | Team assumption informed by GEO comms satellite analogues. Jupiter-3 (largest GEO comms) is 9,200 kg. ViaSat-3 is ~6,400 kg. | [S4] Krebs, Gunter's Space Page; team assumption | Medium | **NOTE:** TechCrunch article describes concept qualitatively but does not include numerical mass spec. 10,000 kg is team estimate (~2x large GEO comms). Range: 8,000-15,000 kg |
+| fraction_solar_array | 0.90 | dimensionless | Team assumption. Consistent with Overview concept (predominantly solar array spacecraft). | Team assumption | Medium | Not sourced from published Overview specs. TechCrunch article does not specify numerical fraction. Conservative range: 0.70-0.95 |
+| specific_power_array | 175 | W/kg | Redwire ROSA/iROSA flexible arrays, current state of art | [S5] Redwire ROSA Flysheet 2023 | High | **CORRECTED range.** Current ROSA: 71-124 W/kg across 6 configurations. Larger arrays analogous to SBSP scale (SUNSTONE, PHENACITE): 71-98 W/kg. Smallest config (OPAL): 100-124 W/kg. Our 175 W/kg is aspirational next-gen. Rated at STC (1,000 W/m²). Already incorporates solar cell efficiency (~30% for triple-junction GaAs). |
 
 ### Derived Quantities
 
@@ -120,7 +120,7 @@ Launch providers sell missions, not kilograms. A 10,000 kg satellite on a rocket
 | cost_per_launch_fh | 150,000,000 | $ | SpaceX: $150M expendable (Musk, CNBC 2018); $97M is reusable config (8,000 kg GTO only). Must fly expendable for 10,000 kg satellite. | spacex.com; CNBC 2018 | High | **CORRECTED from $97M.** $97M is reusable (8,000 kg GTO — too small for 10,000 kg sat). Expendable required at $150M. |
 | capacity_to_gto_fh | 26,700 | kg | SpaceX published specs | [S6] SpaceX official; Sheetz, CNBC 2018 | High | Expendable configuration |
 | **Scenario: Starship Conservative** | | | | | | |
-| cost_per_launch_ss_con | 150,000,000 | $ | Estimate for early operations with orbital refueling complexity | [S8] SpaceX official; Starlab contract benchmark | Low | Higher than aspirational due to refueling overhead |
+| cost_per_launch_ss_con | 90,000,000 | $ | Voyager Technologies 10-K SEC filing (March 2026), Starlab launch services contract | [S8] Voyager 10-K SEC filing; SpaceX official | Medium | **CORRECTED from $150M.** Actual Starlab contract price is $90M per Voyager SEC filing. |
 | capacity_to_gto_ss_con | 15,000 | kg | Conservative GTO estimate with limited refueling | [S8] SpaceX official | Low | Highly uncertain |
 | **Scenario: Starship Optimistic** | | | | | | |
 | cost_per_launch_ss_opt | 50,000,000 | $ | Mature operations, rapid reusability | [S8] SpaceX aspirational targets | Low | Aspirational |
@@ -279,7 +279,7 @@ How much electrical power the satellite generates from sunlight. Pure physics pl
 | Variable | Value | Units | Source | Source URL | Confidence | Notes |
 |----------|-------|-------|--------|-----------|------------|-------|
 | standard_test_irradiance | 1,000 | W/m² | Industry standard definition for solar array rating | — | High | Definition, not assumption |
-| degradation_rate_annual | 0.015 | per year | GaAs triple-junction solar cell degradation in GEO radiation environment | [S13] Meng et al. 2015; [S14] Raya-Armenta et al. 2021; [S15] Anspaugh 1996 | High | Range: 0.01-0.02. At 1.5%/yr over 25 yr, EOL power = 68% of BOL. Literature suggests ~1%/yr; our 1.5% is conservative. |
+| degradation_rate_annual | 0.010 | per year | GaAs triple-junction solar cell degradation in GEO radiation environment | [S13] Meng et al. 2015; [S14] Raya-Armenta et al. 2021; [S15] Anspaugh 1996 | High | **CORRECTED from 0.015.** Meng et al. reports ~0.9-1.0%/yr for 15-year GEO mission. Default aligned to cited source. Range: 0.008-0.020. At 1.0%/yr over 15 yr, EOL power = 86% of BOL. |
 | power_bus_consumption | 10 | kW | Typical GEO satellite bus power (attitude control, ion thrusters, comms, thermal, computing) | [S16] Boeing 702MP / Airbus Eurostar specs | Medium | Range: 5-20 kW. Small relative to total (~0.5%) but included for completeness. Ion thrusters draw 2-5 kW during firing (periodic, not continuous). |
 
 All other inputs from upstream: mass_solar_array and specific_power_array (Block 2), solar_irradiance_geo and sun_exposure_fraction (Block 1).
@@ -375,7 +375,7 @@ Final step in power chain. Laser light arrives at existing solar farm, is conver
 
 | Variable | Value | Units | Source | Source URL | Confidence | Notes |
 |----------|-------|-------|--------|-----------|------------|-------|
-| efficiency_receiver | 0.30 | dimensionless | Standard silicon PV spectral response at 940 nm. Near silicon bandgap peak — better than broadband sunlight efficiency but not optimized. | [S21] Honsberg & Bowden, PVEducation; [S22] Helmers et al. 2021 (68.9% III-V lab) | Medium | Range: 0.25-0.35. Based on known silicon physics. **FUTURE IMPROVEMENT: VMJ receiver cells at 50-65% efficiency (Helmers et al. demonstrate 68.9% with GaAs photon recycling) would nearly double delivered power. Likely Overview's actual plan. Model in TEA v2.** |
+| efficiency_receiver | 0.30 | dimensionless | Standard silicon PV spectral response at 940 nm. Near silicon bandgap peak — better than broadband sunlight efficiency but not optimized. | [S21] Honsberg & Bowden, PVEducation | Medium | Range: 0.25-0.35. Based on known silicon physics. **FUTURE IMPROVEMENT: VMJ receiver cells at 50-65% efficiency are projected but NOT YET DEMONSTRATED at 940 nm. Note: Helmers et al. (2021) 68.9% was GaAs at 858 nm — GaAs bandgap cutoff ~873 nm means it cannot absorb 940 nm photons. Achieving 50-65% at 940 nm requires InGaAs or similar narrow-bandgap III-V receivers (future development). Model in TEA v2.** |
 | efficiency_inverter | 0.97 | dimensionless | Commercial solar inverters (SMA, Enphase, SolarEdge) | [S23] Industry standard | High | Range: 0.96-0.98. Mature commercial tech. Additional 1-2% ground losses (wiring, transformer) not modeled separately. |
 
 ### Formulas
@@ -549,23 +549,23 @@ All sources resolved. Organized by TEA block. Each entry includes: what it subst
 NOAA Office of Satellite and Product Operations. "GOES Eclipse Schedule." Accessed April 19, 2026. https://www.ospo.noaa.gov/Operations/Spacecraft/eclipse.html.
 *Substantiates:* Max 72-minute eclipse near equinox, 44-day seasons twice per year → ~99% annual sun exposure in GEO.
 
-**[S2] Terrestrial LCOE benchmark ($55/MWh)**
+**[S2] Terrestrial LCOE benchmark ($60.5/MWh)**
 Lazard. "Lazard's Levelized Cost of Energy Analysis — Version 17.0." June 2024. https://www.lazard.com/media/xemfey0k/lazards-lcoeplus-june-2024-_vf.pdf.
-*Substantiates:* US utility-scale solar $29–92/MWh standalone; solar+storage $60–210/MWh. Midpoint ~$55/MWh used as terrestrial benchmark.
+*Substantiates:* US utility-scale standalone solar $29–92/MWh. Arithmetic midpoint = $60.5/MWh. Solar+storage range $60–210/MWh (midpoint ~$135). **CORRECTED from $55 to $60.5.**
 
 ### Block 2 — Satellite Design
 
-**[S3] Overview Energy satellite concept & specs**
+**[S3] Overview Energy concept (qualitative)**
 De Chant, Tim. "Overview Energy Wants to Beam Energy from Space to Existing Solar Farms." *TechCrunch*, December 10, 2025. https://techcrunch.com/2025/12/10/overview-energy-wants-to-beam-energy-from-space-to-existing-solar-farms/.
-*Substantiates:* NIR laser beaming architecture, ~10,000 kg class satellite, 90%+ deployable solar array, beaming to existing solar farms.
+*Substantiates:* NIR laser beaming architecture, go-to-market targeting existing solar farms. **NOTE:** Article describes concept qualitatively. Does NOT include numerical design specs (satellite mass, array fraction). Those are team assumptions informed by GEO comms analogues.
 
 **[S4] Jupiter-3 mass reference (9,200 kg)**
 Krebs, Gunter D. "Jupiter 3 (EchoStar 24)." Gunter's Space Page. Accessed April 19, 2026. https://space.skyrocket.de/doc_sdat/jupiter-3.htm.
 *Substantiates:* Largest GEO commercial satellite at 9,200 kg — validates 10,000 kg as "~2x large GEO comms sat" per Overview's claim.
 
-**[S5] ROSA/iROSA specific power (175 W/kg)**
+**[S5] ROSA/iROSA specific power (175 W/kg — aspirational)**
 Redwire Space. "ROSA: Roll-Out Solar Array." Product Flysheet. June 2023. https://rdw.com/wp-content/uploads/2023/06/redwire-roll-out-solar-array-flysheet.pdf.
-*Substantiates:* Current ROSA specific power is 100–120 W/kg. **NOTE:** Our 175 W/kg assumes next-generation flexible arrays with advanced triple-junction GaAs cells — cited as aspirational, not current state-of-art.
+*Substantiates:* Current ROSA specific power is 71–124 W/kg across 6 configurations. Smaller configs (OPAL): 100–124 W/kg. Larger configs analogous to SBSP scale (SUNSTONE, PHENACITE): 71–98 W/kg. **NOTE:** Our 175 W/kg is aspirational next-gen — well above any current ROSA configuration. **CORRECTED from "100-120 W/kg" which only matched smallest config.**
 
 ### Block 3 — Launch Vehicle
 
@@ -580,7 +580,8 @@ Blue Origin. "New Glenn." Accessed April 19, 2026. https://www.blueorigin.com/ne
 
 **[S8] Starship GTO capacity & pricing estimates**
 SpaceX. "Starship." Accessed April 19, 2026. https://www.spacex.com/vehicles/starship/.
-*Substantiates:* 21,000 kg GTO without refueling. Conservative pricing ~$150M (Starlab contract benchmark); optimistic ~$50M (mature rapid reusability). Highly uncertain — flagged as scenario analysis only.
+Voyager Technologies. "Form 10-K." SEC Filing, March 2026. Starlab launch services contract.
+*Substantiates:* 21,000 kg GTO without refueling; ~100,000 kg with full orbital refueling. **CORRECTED:** Conservative pricing ~$90M (Voyager 10-K SEC filing — actual Starlab contract, not the previously cited $150M); optimistic ~$50M (mature rapid reusability); orbital refueling mission ~$300M (estimated, includes ~6 tanker flights). Highly uncertain — flagged as scenario analysis only.
 
 ### Block 4 — CAPEX
 
@@ -639,9 +640,9 @@ Thomas, Michael E. "Estimates of Near-Infrared Atmospheric Window Absorption." *
 Honsberg, Christiana B., and Stuart G. Bowden. "Spectral Response." *Photovoltaics Education Website*. PVEducation.org, 2019. https://www.pveducation.org/pvcdrom/solar-cell-operation/spectral-response.
 *Substantiates:* 940 nm is near Si bandgap edge (1.1 eV / 1127 nm). Standard Si PV achieves ~30% conversion efficiency under monochromatic 940 nm illumination — better than broadband sunlight but not optimized for this wavelength.
 
-**[S22] VMJ / laser power converter (50–65% potential)**
+**[S22] VMJ / laser power converter (50–65% PROJECTED — not demonstrated at 940 nm)**
 Helmers, Henning, Elisa Lopez, Oliver Höhn, David Lackner, Jan Schön, Martin Schauerte, Matthias Schachtner, Frank Dimroth, and Andreas W. Bett. "68.9% Efficient GaAs-Based Photonic Power Conversion Enabled by Photon Recycling and Optical Resonance." *Physica Status Solidi RRL* 15, no. 7 (2021): 2100113. https://doi.org/10.1002/pssr.202100113.
-*Substantiates:* III-V photovoltaic laser power converters can achieve 68.9% efficiency in lab conditions via photon recycling. Supports 50–65% as achievable for optimized ground receivers — nearly doubling delivered power vs. standard Si PV. Likely Overview Energy's actual plan. Model in TEA v2.
+*Substantiates:* III-V photovoltaic laser power converters can achieve 68.9% efficiency in lab conditions via photon recycling. **CRITICAL CAVEAT: This result was GaAs at 858 nm. GaAs bandgap cutoff is ~873 nm (1.42 eV), meaning GaAs physically cannot absorb 940 nm photons. The Helmers result does NOT apply to Overview's wavelength.** Achieving 50–65% at 940 nm would require InGaAs or similar narrow-bandgap III-V receivers — a capability that has not yet been demonstrated at this efficiency level. The 50–65% target is projected, not demonstrated. Model in TEA v2.
 
 **[S23] Inverter efficiency (97%)**
 Industry standard for commercial utility-scale inverters (SMA Sunny Central, Enphase IQ8, SolarEdge). Range: 96–98%. Well-established mature technology. Manufacturer datasheets widely available.

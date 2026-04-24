@@ -225,9 +225,9 @@ footer {
     </div>
     <div class="section-label" style="margin-top:16px">Terrestrial Benchmark</div>
     <div class="slider-group">
-      <div class="slider-label"><span class="name">terrestrial_lcoe ($/MWh)</span><span class="current-val" id="d_terr_lcoe">$55</span></div>
-      <div class="slider-row"><span>$20</span><input type="range" id="s_terr_lcoe" min="20" max="500" value="55" step="5" oninput="update()"><span>$500</span></div>
-      <div class="slider-hint">Lazard v17 solar+storage $29–210 &nbsp;|&nbsp; $55 = US midpoint &nbsp;|&nbsp; Higher = remote/island/peak grids</div>
+      <div class="slider-label"><span class="name">terrestrial_lcoe ($/MWh)</span><span class="current-val" id="d_terr_lcoe">$60.5</span></div>
+      <div class="slider-row"><span>$20</span><input type="range" id="s_terr_lcoe" min="20" max="500" value="60.5" step="0.5" oninput="update()"><span>$500</span></div>
+      <div class="slider-hint">Lazard v17 standalone solar $29–92 (midpoint $60.5) &nbsp;|&nbsp; Solar+storage midpoint ~$135 &nbsp;|&nbsp; Higher = remote/island/peak grids</div>
     </div>
     <div class="section-label" style="margin-top:8px">Fleet Size</div>
     <div class="slider-group">
@@ -259,7 +259,7 @@ footer {
       <div class="slider-label"><span class="name">specific_power_array (W/kg)</span><span class="current-val" id="d_spec_power">175</span></div>
       <div class="slider-row"><span>50</span><input type="range" id="s_spec_power" min="50" max="500" value="175" step="5" oninput="update()"><span>500</span></div>
       <div class="suggested-range" data-slider="s_spec_power" data-lo="100" data-hi="250" data-rec="175"></div>
-      <div class="slider-hint">Suggested: 100–250 W/kg &nbsp;|&nbsp; Rec: 175 &nbsp;|&nbsp; Current ROSA: 100–120</div>
+      <div class="slider-hint">Suggested: 71–250 W/kg &nbsp;|&nbsp; Rec: 175 (aspirational) &nbsp;|&nbsp; Current ROSA: 71–124 W/kg (larger arrays: 71–98)</div>
     </div>
     <div class="section-label">Derived</div>
     <div class="derived-grid">
@@ -279,8 +279,9 @@ footer {
       <label class="active"><input type="radio" name="launch" value="0" checked onchange="update()">Falcon Heavy Expendable</label>
       <label><input type="radio" name="launch" value="1" onchange="update()">Starship Conservative</label>
       <label><input type="radio" name="launch" value="2" onchange="update()">Starship Optimistic</label>
-      <label><input type="radio" name="launch" value="3" onchange="update()">New Glenn Conservative</label>
-      <label><input type="radio" name="launch" value="4" onchange="update()">New Glenn Optimistic</label>
+      <label><input type="radio" name="launch" value="3" onchange="update()">Starship Orbital Refuel</label>
+      <label><input type="radio" name="launch" value="4" onchange="update()">New Glenn Conservative</label>
+      <label><input type="radio" name="launch" value="5" onchange="update()">New Glenn Optimistic</label>
     </div>
     <div class="launch-error" id="launch_error"></div>
     <table class="comparison" id="launch_table">
@@ -346,10 +347,10 @@ footer {
   </div>
   <div class="block-body">
     <div class="slider-group">
-      <div class="slider-label"><span class="name">degradation_rate (/yr)</span><span class="current-val" id="d_deg_rate">0.015</span></div>
-      <div class="slider-row"><span>0.001</span><input type="range" id="s_deg_rate" min="0.001" max="0.05" value="0.015" step="0.001" oninput="update()"><span>0.050</span></div>
-      <div class="suggested-range" data-slider="s_deg_rate" data-lo="0.008" data-hi="0.025" data-rec="0.015"></div>
-      <div class="slider-hint">Suggested: 0.8–2.5%/yr &nbsp;|&nbsp; Rec: 1.5% &nbsp;|&nbsp; Literature: ~1%/yr (Meng et al.)</div>
+      <div class="slider-label"><span class="name">degradation_rate (/yr)</span><span class="current-val" id="d_deg_rate">0.010</span></div>
+      <div class="slider-row"><span>0.001</span><input type="range" id="s_deg_rate" min="0.001" max="0.05" value="0.010" step="0.001" oninput="update()"><span>0.050</span></div>
+      <div class="suggested-range" data-slider="s_deg_rate" data-lo="0.008" data-hi="0.020" data-rec="0.010"></div>
+      <div class="slider-hint">Suggested: 0.8–2.0%/yr &nbsp;|&nbsp; Rec: 1.0% (Meng et al. 2015) &nbsp;|&nbsp; Conservative: 1.5%</div>
     </div>
     <div class="slider-group">
       <div class="slider-label"><span class="name">bus_power (kW)</span><span class="current-val" id="d_bus_power">10</span></div>
@@ -408,7 +409,7 @@ footer {
       <div class="slider-label"><span class="name">efficiency_receiver</span><span class="current-val" id="d_eff_recv">0.30</span></div>
       <div class="slider-row"><span>0.05</span><input type="range" id="s_eff_recv" min="0.05" max="0.90" value="0.30" step="0.01" oninput="update()"><span>0.90</span></div>
       <div class="suggested-range" data-slider="s_eff_recv" data-lo="0.15" data-hi="0.69" data-rec="0.30"></div>
-      <div class="slider-hint">Suggested: 0.15–0.69 &nbsp;|&nbsp; Rec: 0.30 (Si PV) &nbsp;|&nbsp; VMJ: 0.50–0.65 &nbsp;|&nbsp; Lab: 0.689 (Helmers)</div>
+      <div class="slider-hint">Suggested: 0.15–0.65 &nbsp;|&nbsp; Rec: 0.30 (Si PV at 940nm) &nbsp;|&nbsp; VMJ: 0.50–0.65 (projected, InGaAs — not yet demonstrated at 940nm)</div>
     </div>
     <div class="slider-group">
       <div class="slider-label"><span class="name">efficiency_inverter</span><span class="current-val" id="d_eff_inv">0.97</span></div>
@@ -498,16 +499,17 @@ footer {
 
       <h4>Block 2 — Satellite Design</h4>
       <ul>
-        <li><strong>Overview Energy concept &amp; satellite specs:</strong> De Chant, Tim. "Overview Energy Wants to Beam Energy from Space to Existing Solar Farms." <em>TechCrunch</em>, December 10, 2025. <a href="https://techcrunch.com/2025/12/10/overview-energy-wants-to-beam-energy-from-space-to-existing-solar-farms/" target="_blank">TechCrunch</a>. Confirms NIR laser beaming to existing solar farms, ~10,000 kg class satellite, 90%+ deployable solar array.</li>
+        <li><strong>Overview Energy concept:</strong> De Chant, Tim. "Overview Energy Wants to Beam Energy from Space to Existing Solar Farms." <em>TechCrunch</em>, December 10, 2025. <a href="https://techcrunch.com/2025/12/10/overview-energy-wants-to-beam-energy-from-space-to-existing-solar-farms/" target="_blank">TechCrunch</a>. Confirms NIR laser beaming architecture and go-to-market targeting existing solar farms.</li>
+        <li><strong>Satellite mass (10,000 kg) &amp; array fraction (90%):</strong> Team assumptions informed by GEO comms satellite analogues (Jupiter-3 at 9,200 kg). TechCrunch article describes concept qualitatively but does not include numerical design specs. If sourced from Overview directly, cite as company communications.</li>
         <li><strong>Jupiter-3 mass (9,200 kg):</strong> Krebs, Gunter D. "Jupiter 3 (EchoStar 24)." Gunter's Space Page. Accessed April 19, 2026. <a href="https://space.skyrocket.de/doc_sdat/jupiter-3.htm" target="_blank">space.skyrocket.de</a>. Largest GEO commercial satellite as mass reference.</li>
-        <li><strong>ROSA/iROSA specific power (175 W/kg):</strong> Redwire Space. "ROSA: Roll-Out Solar Array." Product Flysheet. June 2023. <a href="https://rdw.com/wp-content/uploads/2023/06/redwire-roll-out-solar-array-flysheet.pdf" target="_blank">Redwire Flysheet PDF</a>. Current ROSA: 100–120 W/kg; our 175 W/kg assumes next-generation flexible arrays with triple-junction GaAs cells.</li>
+        <li><strong>ROSA/iROSA specific power (175 W/kg — aspirational):</strong> Redwire Space. "ROSA: Roll-Out Solar Array." Product Flysheet. June 2023. <a href="https://rdw.com/wp-content/uploads/2023/06/redwire-roll-out-solar-array-flysheet.pdf" target="_blank">Redwire Flysheet PDF</a>. Current ROSA: 71–124 W/kg across 6 configurations. Larger arrays analogous to SBSP scale (SUNSTONE, PHENACITE): 71–98 W/kg. Our 175 W/kg is aspirational next-gen.</li>
       </ul>
 
       <h4>Block 3 — Launch Vehicle</h4>
       <ul>
         <li><strong>Falcon Heavy ($150M expendable, 26,700 kg GTO):</strong> SpaceX. "Falcon Heavy." Accessed April 19, 2026. <a href="https://www.spacex.com/vehicles/falcon-heavy/" target="_blank">SpaceX</a>. Sheetz, Michael. "Elon Musk: SpaceX Falcon Heavy Costs $150 Million at Most." <em>CNBC</em>, February 12, 2018. <a href="https://www.cnbc.com/2018/02/12/elon-musk-spacex-falcon-heavy-costs-150-million-at-most.html" target="_blank">CNBC</a>. Note: $97M is reusable config (8,000 kg GTO). Expendable: $150M for 26,700 kg GTO.</li>
         <li><strong>New Glenn (13,000 kg GTO):</strong> Blue Origin. "New Glenn." Accessed April 19, 2026. <a href="https://www.blueorigin.com/new-glenn" target="_blank">Blue Origin</a>. First orbital flight January 16, 2025. No official pricing; $60–90M range from industry estimates.</li>
-        <li><strong>Starship estimates:</strong> SpaceX. "Starship." Accessed April 19, 2026. <a href="https://www.spacex.com/vehicles/starship/" target="_blank">SpaceX</a>. 21,000 kg GTO without refueling. Conservative pricing ~$150M (Starlab contract benchmark); optimistic ~$50M (mature reusability).</li>
+        <li><strong>Starship estimates:</strong> SpaceX. "Starship." Accessed April 19, 2026. <a href="https://www.spacex.com/vehicles/starship/" target="_blank">SpaceX</a>. 21,000 kg GTO without refueling; ~100,000 kg with full orbital refueling. Conservative pricing ~$90M (Voyager Technologies 10-K SEC filing, March 2026 — Starlab launch services contract); optimistic ~$50M (mature reusability); orbital refueling mission ~$300M (estimated, includes ~6 tanker flights).</li>
       </ul>
 
       <h4>Block 4 — CAPEX</h4>
@@ -537,7 +539,7 @@ footer {
       <h4>Block 8 — Ground Conversion</h4>
       <ul>
         <li><strong>Si PV spectral response at 940 nm (30%):</strong> Honsberg, Christiana B., and Stuart G. Bowden. "Spectral Response." <em>Photovoltaics Education Website</em>. PVEducation.org, 2019. <a href="https://www.pveducation.org/pvcdrom/solar-cell-operation/spectral-response" target="_blank">PVEducation</a>. 940 nm is near Si bandgap edge (1.1 eV); conversion efficiency ~30% for standard Si PV under monochromatic illumination.</li>
-        <li><strong>VMJ/laser power converter (50–65% potential):</strong> Helmers, Henning, Elisa Lopez, Oliver Höhn, David Lackner, Jan Schön, Martin Schauerte, Matthias Schachtner, Frank Dimroth, and Andreas W. Bett. "68.9% Efficient GaAs-Based Photonic Power Conversion Enabled by Photon Recycling and Optical Resonance." <em>Physica Status Solidi RRL</em> 15, no. 7 (2021): 2100113. <a href="https://doi.org/10.1002/pssr.202100113" target="_blank">doi:10.1002/pssr.202100113</a>. Demonstrates pathway to &gt;50% receiver efficiency with optimized III-V cells.</li>
+        <li><strong>VMJ/laser power converter (50–65% projected):</strong> Projected performance for InGaAs or similar narrow-bandgap III-V photovoltaic receivers optimized for 940 nm. <strong>Note:</strong> Helmers et al. (2021) demonstrated 68.9% with GaAs at 858 nm, but GaAs bandgap cutoff (~873 nm) prevents absorption at 940 nm — that result does not apply to Overview's wavelength. The 50–65% target at 940 nm requires future development of wavelength-matched receivers (e.g., InGaAs, InGaAsP). Not yet demonstrated.</li>
         <li><strong>Inverter efficiency (97%):</strong> Industry standard for commercial string/central inverters (SMA Sunny Central, Enphase IQ8, SolarEdge). Well-established at 96–98% for utility-scale installations.</li>
       </ul>
 
@@ -569,8 +571,9 @@ const EFF_SPACE_PROP = 1.00;
 
 const VEHICLES = [
   { name: "Falcon Heavy Expendable", cost: 150e6, capacity: 26700 },
-  { name: "Starship Conservative",   cost: 150e6, capacity: 15000 },
+  { name: "Starship Conservative",   cost: 90e6, capacity: 15000 },
   { name: "Starship Optimistic",     cost: 50e6,  capacity: 21000 },
+  { name: "Starship Orbital Refuel", cost: 300e6, capacity: 100000 },
   { name: "New Glenn Conservative",  cost: 90e6,  capacity: 13000 },
   { name: "New Glenn Optimistic",    cost: 60e6,  capacity: 13000 }
 ];
